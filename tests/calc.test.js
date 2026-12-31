@@ -11,11 +11,14 @@ test("converts between EUR and BGN using fixed peg", () => {
   assert.ok(Math.abs(toEur(toBgn(1234.56)) - 1234.56) < 1e-6);
 });
 
-test("uses verified 2026 thresholds for H1 and H2", () => {
+test("uses verified 2026 and 2027 thresholds", () => {
   assert.equal(PERIOD_PRESETS["2026-h1"].maxInsIncomeEur, 2111.64);
   assert.equal(PERIOD_PRESETS["2026-h1"].minSolInsEur, 550.66);
   assert.equal(PERIOD_PRESETS["2026-h2"].maxInsIncomeEur, 2300.0);
   assert.equal(PERIOD_PRESETS["2026-h2"].minSolInsEur, 620.2);
+  assert.equal(PERIOD_PRESETS["2027"].maxInsIncomeEur, 2400.0);
+  assert.equal(PERIOD_PRESETS["2027"].minSolInsEur, 660.0);
+  assert.equal(PERIOD_PRESETS["2027"].minWageEur, 660.0);
 });
 
 test("calculates employment gross -> net and employer cost consistently", () => {
@@ -28,10 +31,10 @@ test("calculates employment gross -> net and employer cost consistently", () => 
   assert.equal(res.employerCost, 1191.2);
 });
 
-test("caps insurance base at 2300 EUR (H2 2026)", () => {
+test("caps insurance base at 2400 EUR (2027)", () => {
   const res = calcEmploymentFromGross(4000, { bornAfter1959: true }, DEFAULT_PARAMS);
   assert.equal(res.capped, true);
-  assert.equal(res.insBase, 2300.0);
+  assert.equal(res.insBase, 2400.0);
 });
 
 test("reverses net -> gross accurately to within 0.02 EUR", () => {
@@ -62,9 +65,13 @@ test("calculates self-employed (СОЛ) with 27.8% without ОЗМ and 31.3% with
   assert.equal(withOzm.empTotalIns, 469.5); // 31.3% of 1500
 });
 
-test("flags annual equalization when СОЛ pays advance on minimum base", () => {
+test("flags annual equalization when СОЛ pays advance on minimum base (2027)", () => {
   const res = calcSolFromIncome(2000, { expenseRate: 0.25, equalize: false }, DEFAULT_PARAMS);
-  assert.equal(res.insBase, 620.2);
+  assert.equal(res.insBase, 660.0);
+  assert.equal(res.empTotalIns, 183.48); // 27.8% of 660 EUR
   assert.equal(res.equalizedBase, 1500);
   assert.equal(res.needsEqualization, true);
+
+  const ozm = calcSolFromIncome(2000, { expenseRate: 0.25, equalize: false, includeOzm: true }, DEFAULT_PARAMS);
+  assert.equal(ozm.empTotalIns, 206.58); // 31.3% of 660 EUR
 });

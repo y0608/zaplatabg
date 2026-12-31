@@ -12,7 +12,7 @@ let contract = "employment";
 let params = { ...DEFAULT_PARAMS };
 
 function applyPeriodPreset(key) {
-  const preset = PERIOD_PRESETS[key] ?? PERIOD_PRESETS["2026-h2"];
+  const preset = PERIOD_PRESETS[key] ?? PERIOD_PRESETS["2027"];
   params.minSolInsEur = preset.minSolInsEur;
   params.maxInsIncomeEur = preset.maxInsIncomeEur;
   syncParamInputs();

@@ -4,8 +4,14 @@
 
 export const EUR_TO_BGN = 1.95583;
 
-// Official 2026 thresholds in EUR (updated from 1 August 2026).
+// Official thresholds in EUR: ZBDOO 2027 (SG 115/22.12.2026) and 2026 periods.
 export const PERIOD_PRESETS = {
+  "2027": {
+    label: "2027 (от 01.01.2027)",
+    minWageEur: 660.0,
+    minSolInsEur: 660.0,
+    maxInsIncomeEur: 2400.0,
+  },
   "2026-h2": {
     label: "01.08 – 31.12.2026",
     minWageEur: 620.2,
@@ -21,8 +27,8 @@ export const PERIOD_PRESETS = {
 };
 
 export const DEFAULT_PARAMS = {
-  minSolInsEur: PERIOD_PRESETS["2026-h2"].minSolInsEur,
-  maxInsIncomeEur: PERIOD_PRESETS["2026-h2"].maxInsIncomeEur,
+  minSolInsEur: PERIOD_PRESETS["2027"].minSolInsEur,
+  maxInsIncomeEur: PERIOD_PRESETS["2027"].maxInsIncomeEur,
   // Employee contributions (III category)
   empDooWithDzpo: 0.0838,   // 8.38% (Пенсии 6.58% + ОЗМ 1.4% + Безработица 0.4%)
   empDooNoDzpo: 0.1058,     // 10.58% (Пенсии 8.78% + ОЗМ 1.4% + Безработица 0.4%)
