@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="bg">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Заплата BG — Калкулатор Бруто ↔ Нето и СОЛ (2026)</title>
+  <meta name="description" content="Прозрачен калкулатор за заплата, граждански договор и самоосигуряващи се лица (СОЛ) в България за 2026 г. — суми в евро и лева.">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="wrap">
+    <p class="eyebrow">2026 · 1 EUR = 1,95583 BGN · без реклами и следене</p>
+    <h1>Калкулатор <span>за заплата</span></h1>
+    <p class="lead">
+      Трудов договор, граждански договор и <strong>самоосигуряващи се лица (СОЛ)</strong> с пълна разбивка на осигуровки и данък (ДОД) — едновременно в евро и лева.
+    </p>
+  </header>
+
+  <main class="wrap">
+    <div class="tabs" role="tablist" aria-label="Вид доход">
+      <button role="tab" type="button" data-contract="employment" aria-selected="true">Трудов договор</button>
+      <button role="tab" type="button" data-contract="civil" aria-selected="false">Граждански договор</button>
+      <button role="tab" type="button" data-contract="sol" aria-selected="false">Самоосигуряващо се лице (СОЛ)</button>
+    </div>
+
+    <section class="panel controls">
+      <div class="input-grid">
+        <label>
+          <span id="amount-label">Въведена сума</span>
+          <input id="amount" type="number" min="0" step="10" value="2500" inputmode="decimal">
+        </label>
+        <label id="direction-wrap">
+          <span>Посока</span>
+          <select id="direction">
+            <option value="gross">Бруто → Нето</option>
+            <option value="net">Нето → Бруто</option>
+          </select>
+        </label>
+        <label>
+          <span>Валута</span>
+          <select id="currency">
+            <option value="EUR">EUR (€)</option>
+            <option value="BGN">BGN (лв.)</option>
+          </select>
+        </label>
+        <label>
+          <span>Период (прагове 2026)</span>
+          <select id="period">
+            <option value="2026-h2" selected>01.08 – 31.12.2026 (текущ)</option>
+            <option value="2026-h1">01.01 – 31.07.2026</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="options-row">
+        <label class="check">
+          <input id="born-after-1959" type="checkbox" checked>
+          <span>Роден след 31.12.1959 г. (с ДЗПО)</span>
+        </label>
+        <label class="check" id="ozm-wrap" hidden>
+          <input id="include-ozm" type="checkbox">
+          <span>С фонд ОЗМ (+3,5% — болнични и майчинство)</span>
+        </label>
+        <label class="check" id="equalize-wrap" hidden>
+          <input id="sol-equalize" type="checkbox" checked>
+          <span>Изчисли с изравнен осигурителен доход</span>
+        </label>
+        <label id="expense-wrap" hidden>
+          <span>Нормативно признати разходи</span>
+          <select id="expense-rate">
+            <option value="0.25">25% (свободна професия / общ)</option>
+            <option value="0.40">40% (авторски и лицензионни)</option>
+            <option value="0.60">60% (земеделски производители)</option>
+            <option value="0">0% (без НПР)</option>
+          </select>
+        </label>
+      </div>
+
+      <p id="sol-hint" class="sol-hint" hidden></p>
+    </section>
+
+    <section class="summary-grid" aria-live="polite">
+      <article class="metric highlight">
+        <span class="metric-label" id="label-net">Чиста заплата (нето)</span>
+        <strong id="m-net-eur" class="metric-main">—</strong>
+        <span id="m-net-bgn" class="metric-sub">—</span>
+      </article>
+      <article class="metric">
+        <span class="metric-label" id="label-gross">Брутна заплата</span>
+        <strong id="m-gross-eur" class="metric-main">—</strong>
+        <span id="m-gross-bgn" class="metric-sub">—</span>
+      </article>
+      <article class="metric">
+        <span class="metric-label" id="label-cost">Общ разход за работодателя</span>
+        <strong id="m-cost-eur" class="metric-main">—</strong>
+        <span id="m-cost-bgn" class="metric-sub">—</span>
+      </article>
+    </section>
+
+    <section class="panel">
+      <h2 id="bar-title">Къде отива всяко евро от общия разход?</h2>
+      <div class="bar" role="img" aria-label="Разпределение на сумата">
+        <div id="bar-net" class="bar-seg seg-net"></div>
+        <div id="bar-emp" class="bar-seg seg-emp"></div>
+        <div id="bar-tax" class="bar-seg seg-tax"></div>
+        <div id="bar-er" class="bar-seg seg-er"></div>
+      </div>
+      <ul class="legend">
+        <li><span class="dot seg-net"></span> Нето: <strong id="leg-net">—</strong></li>
+        <li><span class="dot seg-emp"></span> <span id="leg-emp-label">Осигуровки (служител)</span>: <strong id="leg-emp">—</strong></li>
+        <li><span class="dot seg-tax"></span> Данък (ДОД): <strong id="leg-tax">—</strong></li>
+        <li id="leg-er-row"><span class="dot seg-er"></span> Осигуровки (работодател): <strong id="leg-er">—</strong></li>
+      </ul>
+      <p id="cap-note" class="cap-note" hidden></p>
+    </section>
+
+    <section class="panel">
+      <h2>Подробна разбивка</h2>
+      <table class="breakdown">
+        <thead>
+          <tr>
+            <th>Перо</th>
+            <th class="num">EUR</th>
+            <th class="num">BGN</th>
+          </tr>
+        </thead>
+        <tbody id="breakdown-body"></tbody>
+      </table>
+    </section>
+
+    <details class="panel settings">
+      <summary>Параметри на осигуровките и данъка (редактируеми)</summary>
+      <p class="hint">
+        Стойностите са по ЗБДОО и КСО за 2026 г. (актуализирани от 01.08.2026 г.: МОД 2 300,00 €, мин. доход за СОЛ 620,20 €).
+        Можете да ги промените при следващи законови промени.
+      </p>
+      <div class="input-grid">
+        <label>
+          <span>Мин. осиг. доход за СОЛ (EUR)</span>
+          <input id="p-min-sol" type="number" min="0" step="10">
+        </label>
+        <label>
+          <span>Макс. осиг. доход (EUR)</span>
+          <input id="p-max-ins" type="number" min="0" step="10">
+        </label>
+        <label>
+          <span>Данък ДОД (%)</span>
+          <input id="p-tax-rate" type="number" min="0" max="50" step="0.5">
+        </label>
+        <label>
+          <span>ТЗПБ работодател (%)</span>
+          <input id="p-tzpb" type="number" min="0" max="2" step="0.1">
+        </label>
+      </div>
+      <button id="btn-reset-params" type="button" class="btn-link">Върни стойностите за избрания период</button>
+    </details>
+  </main>
+
+  <footer class="wrap">
+    <p>
+      Информативен калкулатор — проверете окончателните суми със счетоводител или в <a href="https://nra.bg" target="_blank" rel="noopener">НАП</a>.
+      Отворен код (<a href="LICENSE">GNU AGPL 3.0</a>). © 2026 <a href="https://yivanov.com">Yoan Ivanov</a>.
+    </p>
+  </footer>
+</body>
+</html>
